@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Control Financiero Q — Uber & Presupuesto</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            surface: '#111418',
+            card: '#1a1f26',
+            cardHover: '#222831',
+            borderSubtle: '#2a313c',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0e11;
+      color: #f3f4f6;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: #2a313c;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #f9fafb;
+      border: 3px solid currentColor;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #f9fafb;
+      border: 3px solid currentColor;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+    .tab-fade {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-[#0b0e11] text-gray-100">
+
+  <div class="w-full max-w-md min-h-screen flex flex-col bg-[#111418] relative shadow-2xl border-x border-[#2a313c]/40">
+
+    <!-- Header superior sticky -->
+    <header class="sticky top-0 z-30 bg-[#111418]/90 backdrop-blur-md border-b border-[#2a313c] px-4 py-3 flex items-center justify-between">
+      <div>
+        <h1 class="text-base font-bold tracking-tight text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>
+          Control Financiero <span class="text-emerald-400">Q</span>
+        </h1>
+        <p id="header-month-label" class="text-[11px] text-gray-400 font-medium capitalize">Diciembre 2026</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-export" title="Exportar resumen al portapapeles"
+          class="p-2 rounded-xl bg-[#1a1f26] hover:bg-[#222831] border border-[#2a313c] text-gray-300 hover:text-white transition text-xs font-medium flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+          </svg>
+          <span class="hidden sm:inline">Copiar</span>
+        </button>
+        <button id="btn-backup-export" title="Descargar respaldo JSON"
+          class="p-2 rounded-xl bg-[#1a1f26] hover:bg-[#222831] border border-[#2a313c] text-gray-300 hover:text-emerald-400 transition text-xs font-medium">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+        </button>
+        <button id="btn-backup-import" title="Restaurar respaldo JSON"
+          class="p-2 rounded-xl bg-[#1a1f26] hover:bg-[#222831] border border-[#2a313c] text-gray-300 hover:text-sky-400 transition text-xs font-medium">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+          </svg>
+        </button>
+        <input id="input-backup-file" type="file" accept="application/json,.json" class="hidden" />
+        <button id="btn-reset-modal" title="Archivar y reiniciar registros del mes"
+          class="p-2 rounded-xl bg-[#1a1f26] hover:bg-red-500/20 border border-[#2a313c] hover:border-red-500/40 text-gray-400 hover:text-red-400 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Contenido scrollable -->
+    <main class="flex-1 overflow-y-auto px-4 pt-4 pb-24 space-y-5">
+
+      <!-- ==================== PESTAÑA 1: RESUMEN ==================== -->
+      <section id="tab-resumen" class="tab-fade space-y-4">
+
+        <div class="bg-[#1a1f26] border border-[#2a313c] rounded-2xl p-4 shadow-lg">
+          <div class="grid grid-cols-3 divide-x divide-[#2a313c] text-center">
+            <div class="pr-2">
+              <p class="text-[11px] text-gray-400 mb-1">Gastos Totales</p>
+              <p id="summary-total-expenses" class="text-lg font-bold text-white">Q7,750</p>
+            </div>
+            <div class="px-2">
+              <p class="text-[11px] text-gray-400 mb-1">Excedente</p>
+              <p id="summary-surplus" class="text-lg font-extrabold text-emerald-400">Q250</p>
+            </div>
+            <div class="pl-2">
+              <p class="text-[11px] text-gray-400 mb-1">Tasa ahorro</p>
+              <p id="summary-savings-rate" class="text-lg font-bold text-white">3%</p>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-[#2a313c] flex items-center justify-between text-xs">
+            <span class="text-gray-400">Ingreso Total Mensual</span>
+            <span id="summary-total-income" class="font-bold text-white text-sm">Q7,500</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 mt-3">
+            <div class="bg-[#111418] border border-[#2a313c] rounded-xl p-2.5">
+              <label for="input-base-income" class="block text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Salario base</label>
+              <div class="flex items-center gap-1 mt-1">
+                <span class="text-gray-400 text-xs font-semibold">Q</span>
+                <input id="input-base-income" type="number" min="0" step="50"
+                  class="w-full bg-transparent text-white font-bold text-sm focus:outline-none" value="7500" />
+              </div>
+            </div>
+            <div class="bg-[#111418] border border-[#2a313c] rounded-xl p-2.5">
+              <div class="flex items-center justify-between">
+                <span class="block text-[10px] text-purple-400 uppercase tracking-wider font-semibold" id="uber-income-label">Neto Uber (Mes)</span>
+                <span id="uber-mode-badge" class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-medium">Auto</span>
+              </div>
+              <div class="flex items-center gap-1 mt-1">
+                <span class="text-purple-400/70 text-xs font-semibold">Q</span>
+                <input id="input-uber-estimate" type="number" disabled
+                  class="w-full bg-transparent text-white font-bold text-sm focus:outline-none cursor-not-allowed opacity-90" value="0" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra de progreso segmentada por categorías -->
+        <div class="bg-[#1a1f26] border border-[#2a313c] rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-sm font-bold text-white">Desglose de gastos</h2>
+            <span class="text-[11px] text-gray-400">Distribución %</span>
+          </div>
+          <div class="w-full h-3.5 rounded-full overflow-hidden flex bg-[#111418] border border-[#2a313c]">
+            <div id="bar-vivienda" class="h-full bg-sky-400 transition-all duration-300" style="width: 30%;"></div>
+            <div id="bar-transporte" class="h-full bg-emerald-400 transition-all duration-300" style="width: 53%;"></div>
+            <div id="bar-estilo" class="h-full bg-amber-400 transition-all duration-300" style="width: 17%;"></div>
+          </div>
+          <div class="flex items-center justify-between mt-3 text-[11px] text-gray-300">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>Vivienda <strong id="pct-vivienda">30%</strong></span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>Transp./Edu. <strong id="pct-transporte">53%</strong></span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Estilo <strong id="pct-estilo">17%</strong></span>
+          </div>
+        </div>
+
+        <!-- Categorías editables con Sliders -->
+        <div class="space-y-3" id="budget-categories-container">
+          <div class="bg-[#1a1f26] border border-[#2a313c] rounded-2xl overflow-hidden">
+            <button type="button" data-toggle="cat-vivienda" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#222831]/60 transition">
+              <div class="flex items-center gap-2.5">
+                <span class="w-3 h-3 rounded-full bg-sky-400"></span>
+                <span class="text-sm font-bold text-white">Vivienda y Servicios</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="subtotal-vivienda" class="text-sm font-bold text-sky-400">Q2,300</span>
+                <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+            </button>
+            <div id="cat-vivienda" class="px-4 pb-4 space-y-4 border-t border-[#2a313c]/60 pt-3">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-xs text-gray-300 font-medium">Alquiler</label>
+                  <div class="flex items-center gap-1 bg-[#111418] border border-[#2a313c] rounded-lg px-2 py-1">
+                    <span class="text-gray-400 text-xs">Q</span>
+                    <input type="number" data-budget-key="alquiler" min="0" max="5000" step="50" value="1500"
+                      class="w-16 bg-transparent text-right text-xs font-bold text-white focus:outline-none" />
+                  </div>
+                </div>
+                <input type="range" data-slider-key="alquiler" min="0" max="3000" step="50" value="1500" class="text-sky-400" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-xs text-gray-300 font-medium">Servicios (luz, agua, internet)</label>
+                  <div class="flex items-center gap-1 bg-[#111418] border border-[#2a313c] rounded-lg px-2 py-1">
+                    <span class="text-gray-400 text-xs">Q</span>
+                    <input type="number" data-budget-key="servicios" min="0" max="3000" step="50" value="800"
+                      class="w-16 bg-transparent text-right text-xs font-bold text-white focus:outline-none" />
+                  </div>
+                </div>
+                <input type="range" data-slider-key="servicios" min="0" max="2000" step="50" value="800" class="text-sky-400" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-[#1a1f26] border border-[#2a313c] rounded-2xl overflow-hidden">
+            <button type="button" data-toggle="cat-transporte" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#222831]/60 transition">
+              <div class="flex items-center gap-2.5">
+                <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                <span class="text-sm font-bold text-white">Transporte y Educación</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="subtotal-transporte" class="text-sm font-bold text-emerald-400">Q4,100</span>
+                <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+            </button>
+            <div id="cat-transporte" class="px-4 pb-4 space-y-4 border-t border-[#2a313c]/60 pt-3">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-xs text-gray-300 font-medium">Pago de carro</label>
+                  <div class="flex items-center gap-1 bg-[#111418] border border-[#2a313c] rounded-lg px-2 py-1">
+                    <span class="text-gray-400 text-xs">Q</span>
+                    <input type="number" data-budget-key="carro" min="0" max="5000" step="50" value="1500"
+                      class="w-16 bg-transparent text-right text-xs font-bold text-white focus:outline-none" />
+                  </div>
+                </div>
+                <input type="range" data-slider-key="carro" min="0" max="3000" step="50" value="1500" class="text-emerald-400" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-xs text-gray-300 font-medium">Gasolina base</label>
+                  <div class="flex items-center gap-1 bg-[#111418] border border-[#2a313c] rounded-lg px-2 py-1">
+                    <span class="text-gray-400 text-xs">Q</span>
+                    <input type="number" data-budget-key="gasolina" min="0" max="3000" step="50" value="800"
+                      class="w-16 bg-transparent text-right text-xs font-bold text-white focus:outline-none" />
+                  </div>
+                </div>
+                <input type="range" data-slider-key="gasolina" min="0" max="2000" step="50" value="800" class="text-emerald-400" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-xs text-gray-300 font-medium">Universidad</label>
+                  <div class="flex items-center gap-1 bg-[#111418] border border-[#2a313c] rounded-lg px-2 py-1">
+                    <span class="text-gray-400 text-xs">Q</span>
+                    <input type="number" data-budget-key="universidad" min="0" max="5000" step="50" value="1800"
+                      class="w-16 bg-transparent text-right text-xs font-bold text-white focus:outline-none" />
+                  </div>
+                </div>
+                <input type="range" data-slider-key="universidad" min="0" max="3000" step="50" value="1800" class="text-emerald-400" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-[#1a1f26] border border-[#2a313c] rounded-2xl overflow-hidden">
+            <button type="button" data-toggle="cat-estilo" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#222831]/60 transition">
+              <div class="flex items-center gap-2.5">
+                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                <span class="text-sm font-bold text-white">Alimentación y Estilo de Vida</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="subtotal-estilo" class="text-sm font-bold text-amber-400">Q1,350</span>
+                <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+            </button>
+            <div id="cat-estilo" class="px-4 pb-4 space-y-4 border-t border-[#2a313c]/60 pt-3">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-xs text-gray-300 font-medium">Comida (supermercado / cocinar)</label>
+                  <div class="flex items-center gap-1 bg-[#111418] border border-[#2a313c] rounded-lg px-2 py-1">
+                    <span class="text-gray-400 text-xs">Q</span>
+                    <input type="number" data-budget-key="comida" min="0" max="5000" step="50" value="1000"
+                      class="w-16 bg-transparent text-right text-xs font-bold text-white focus:outline-none" />
+                  </div>
+                </div>
+                <input type="range" data-slider-key="comida" min="0" max="3000" step="50" value="1000" class="text-amber-400" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-xs text-gray-300 font-medium">Plataformas digitales</label>
+                  <div class="flex items-center gap-1 bg-[#111418] border border-[#2a313c] rounded-lg px-2 py-1">
+                    <span class="text-gray-400 text-xs">Q</span>
+                    <input type="number" data-budget-key="plataformas" min="0" max="2000" step="25" value="350"
+                      class="w-16 bg-transparent text-right text-xs font-bold text-white focus:outline-none" />
+                  </div>
+                </div>
+                <input type="range" data-slider-key="plataformas" min="0" max="1000" step="25" value="350" class="text-amber-400" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-xs text-gray-300 font-medium">Citas</label>
+                  <div class="flex items-center gap-1 bg-[#111418] border border-[#2a313c] rounded-lg px-2 py-1">
+                    <span class="text-gray-400 text-xs">Q</span>
+                    <input type="number" data-budget-key="citas" min="0" max="3000" step="50" value="500"
+                      class="w-16 bg-transparent text-right text-xs font-bold text-white focus:outline-none" />
+                  </div>
+                </div>
+                <input type="range" data-slider-key="citas" min="0" max="2000" step="50" value="500" class="text-pink-400" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PESTAÑA 2: UBER ==================== -->
+      <section id="tab-uber" class="tab-fade hidden space-y-4">
+        <div class="bg-[#1a1f26] border border-purple-500/30 rounded-2xl p-4 shadow-lg">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] text-purple-300 uppercase tracking-wider font-semibold">Neto Uber del mes</p>
+              <p id="uber-stat-net" class="text-3xl font-extrabold text-white mt-0.5">Q0</p>
+              <p class="text-[11px] text-gray-400 mt-1">Se suma automáticamente a tu Inicio</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-2xl">
+              🚗
+            </div>
+          </div>
+          <div class="grid grid-cols-4 gap-2 mt-4 pt-3 border-t border-[#2a313c] text-center">
+            <div>
+              <p class="text-[10px] text-gray-400">Bruto</p>
+              <p id="uber-stat-gross" class="text-xs font-bold text-white mt-0.5">Q0</p>
+            </div>
+            <div>
+              <p class="text-[10px] text-gray-400">Gasolina</p>
+              <p id="uber-stat-gas" class="text-xs font-bold text-red-400 mt-0.5">Q0</p>
+            </div>
+            <div>
+              <p class="text-[10px] text-gray-400">Horas</p>
+              <p id="uber-stat-hours" class="text-xs font-bold text-sky-400 mt-0.5">0 hrs</p>
+            </div>
+            <div>
+              <p class="text-[10px] text-gray-400">Promedio</p>
+              <p id="uber-stat-hourly" class="text-xs font-bold text-emerald-400 mt-0.5">Q0/h</p>
+            </div>
+          </div>
+        </div>
+
+        <form id="form-uber" class="bg-[#1a1f26] border border-[#2a313c] rounded-2xl p-4 space-y-3">
+          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+            Registrar turno de Uber
+          </h2>
+          <div>
+            <label for="uber-date" class="block text-[11px] text-gray-400 mb-1">Fecha</label>
+            <input id="uber-date" type="date" required
+              class="w-full bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-400" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="uber-gross" class="block text-[11px] text-gray-400 mb-1">Ingreso bruto (Q)</label>
+              <input id="uber-gross" type="number" min="0" step="1" required placeholder="Ej. 350"
+                class="w-full bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2 text-sm text-white font-semibold focus:outline-none focus:border-purple-400" />
+            </div>
+            <div>
+              <label for="uber-gas" class="block text-[11px] text-gray-400 mb-1">Gasolina extra (Q)</label>
+              <input id="uber-gas" type="number" min="0" step="1" required placeholder="Ej. 80"
+                class="w-full bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2 text-sm text-white font-semibold focus:outline-none focus:border-purple-400" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="uber-start-time" class="block text-[11px] text-gray-400 mb-1">Hora inicio (24h)</label>
+              <input id="uber-start-time" type="time" required
+                class="w-full bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2 text-sm text-white font-semibold focus:outline-none focus:border-purple-400" />
+            </div>
+            <div>
+              <label for="uber-end-time" class="block text-[11px] text-gray-400 mb-1">Hora fin (24h)</label>
+              <input id="uber-end-time" type="time" required
+                class="w-full bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2 text-sm text-white font-semibold focus:outline-none focus:border-purple-400" />
+            </div>
+          </div>
+          <div class="bg-[#111418] border border-[#2a313c] rounded-xl p-2.5 flex items-center justify-between text-xs">
+            <div>
+              <span class="text-gray-400">Neto:</span>
+              <strong id="uber-preview-net" class="text-emerald-400 ml-1">Q0</strong>
+            </div>
+            <div>
+              <span class="text-gray-400">Tiempo:</span>
+              <strong id="uber-preview-duration" class="text-sky-400 ml-1">—</strong>
+            </div>
+            <div>
+              <strong id="uber-preview-hourly" class="text-purple-300">—</strong>
+            </div>
+          </div>
+          <button type="submit"
+            class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 active:scale-[0.98] text-white font-bold text-sm transition shadow-lg shadow-purple-900/20">
+            Guardar turno
+          </button>
+        </form>
+
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Historial de turnos</h3>
+          <div id="uber-history-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== PESTAÑA 3: GASTOS DIARIOS ==================== -->
+      <section id="tab-gastos" class="tab-fade hidden space-y-4">
+        <div class="bg-[#1a1f26] border border-[#2a313c] rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <p class="text-[11px] text-gray-400 uppercase tracking-wider font-semibold">Total gastos registrados</p>
+              <p id="expenses-total-var" class="text-2xl font-extrabold text-white mt-0.5">Q0</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-xl">
+              💸
+            </div>
+          </div>
+          <div id="expenses-category-summary" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <form id="form-expense" class="bg-[#1a1f26] border border-[#2a313c] rounded-2xl p-4 space-y-3">
+          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            Registrar gasto
+          </h2>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="exp-date" class="block text-[11px] text-gray-400 mb-1">Fecha</label>
+              <input id="exp-date" type="date" required
+                class="w-full bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+            </div>
+            <div>
+              <label for="exp-amount" class="block text-[11px] text-gray-400 mb-1">Monto (Q)</label>
+              <input id="exp-amount" type="number" min="1" step="1" required placeholder="Ej. 120"
+                class="w-full bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2 text-sm text-white font-semibold focus:outline-none focus:border-amber-400" />
+            </div>
+          </div>
+          <div>
+            <label for="exp-category" class="block text-[11px] text-gray-400 mb-1">Categoría</label>
+            <select id="exp-category"
+              class="w-full bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+              <option value="comida">🍽️ Comida</option>
+              <option value="gasolina">⛽ Gasolina</option>
+              <option value="servicios">💡 Servicios</option>
+              <option value="mantenimiento">🔧 Carro / Mantenimiento</option>
+              <option value="universidad">🎓 Universidad</option>
+              <option value="plataformas">📱 Plataformas</option>
+              <option value="citas">❤️ Citas</option>
+              <option value="personales">🛍️ Gastos personales</option>
+              <option value="vivienda">🏡 Gastos de vivienda</option>
+              <option value="deudas">💳 Deudas</option>
+              <option value="otros">📦 Otros / Imprevistos</option>
+            </select>
+          </div>
+          <div>
+            <label for="exp-desc" class="block text-[11px] text-gray-400 mb-1">Concepto / Descripción</label>
+            <input id="exp-desc" type="text" required placeholder="Ej. Súper de la semana, almuerzo, recarga..."
+              class="w-full bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+          </div>
+          <button type="submit"
+            class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-gray-950 font-bold text-sm transition shadow-lg shadow-amber-900/20">
+            Agregar gasto
+          </button>
+        </form>
+
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Historial de gastos</h3>
+          <div id="expenses-history-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== PESTAÑA 4: DEUDAS ==================== -->
+      <section id="tab-deudas" class="tab-fade hidden space-y-4">
+        <div class="bg-[#1a1f26] border border-rose-500/30 rounded-2xl p-4 shadow-lg">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] text-rose-300 uppercase tracking-wider font-semibold">Deuda total restante</p>
+              <p id="debt-total-remaining" class="text-3xl font-extrabold text-white mt-0.5">Q5,000</p>
+              <p class="text-[11px] text-gray-400 mt-1">Abonado acumulado: <strong id="debt-total-paid" class="text-emerald-400">Q0</strong></p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-2xl">
+              💳
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <span class="text-gray-400">Progreso global de liquidación</span>
+              <span id="debt-global-pct" class="font-bold text-emerald-400">0%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[#111418] overflow-hidden border border-[#2a313c]">
+              <div id="debt-global-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#1a1f26] border border-[#2a313c] rounded-2xl overflow-hidden">
+          <button type="button" id="btn-toggle-debt-form" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#222831]/60 transition">
+            <span class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+              Añadir nueva deuda
+            </span>
+            <svg id="debt-form-arrow" class="w-4 h-4 text-gray-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <form id="form-debt" class="hidden px-4 pb-4 space-y-3 border-t border-[#2a313c]/60 pt-3">
+            <div>
+              <label for="debt-name" class="block text-[11px] text-gray-400 mb-1">Nombre de la deuda</label>
+              <input id="debt-name" type="text" required placeholder="Ej. Sillón, Tarjeta BI, Préstamo..."
+                class="w-full bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-rose-400" />
+            </div>
+            <div>
+              <label for="debt-type" class="block text-[11px] text-gray-400 mb-1">¿En qué está la deuda? (Tipo / Acreedor)</label>
+              <select id="debt-type"
+                class="w-full bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-rose-400">
+                <option value="Tarjeta de crédito">💳 Tarjeta de crédito</option>
+                <option value="Préstamo bancario">🏦 Préstamo bancario</option>
+                <option value="Personal / Familiar">🤝 Personal / Familiar</option>
+                <option value="Vehículo">🚗 Vehículo</option>
+                <option value="Universidad">🎓 Universidad</option>
+                <option value="Servicios / Vivienda">🏠 Servicios / Vivienda</option>
+                <option value="Otro">📌 Otro</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="debt-initial" class="block text-[11px] text-gray-400 mb-1">Monto inicial (Q)</label>
+                <input id="debt-initial" type="number" min="1" step="1" required placeholder="Ej. 2400"
+                  class="w-full bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2 text-sm text-white font-semibold focus:outline-none focus:border-rose-400" />
+              </div>
+              <div>
+                <label for="debt-already-paid" class="block text-[11px] text-gray-400 mb-1">Ya abonado (Q) opc.</label>
+                <input id="debt-already-paid" type="number" min="0" step="1" value="0"
+                  class="w-full bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2 text-sm text-white font-semibold focus:outline-none focus:border-emerald-400" />
+              </div>
+            </div>
+            <div>
+              <label for="debt-months" class="block text-[11px] text-gray-400 mb-1">¿En cuántos meses planeas pagarla?</label>
+              <input id="debt-months" type="number" min="1" step="1" required placeholder="Ej. 6"
+                class="w-full bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2 text-sm text-white font-semibold focus:outline-none focus:border-emerald-400" />
+              <div id="debt-monthly-preview" class="mt-2 bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2 flex items-center justify-between">
+                <span class="text-[11px] text-gray-400">Cuota mensual estimada:</span>
+                <span id="debt-monthly-calc" class="text-xs font-bold text-emerald-400">—</span>
+              </div>
+            </div>
+            <div>
+              <label for="debt-note" class="block text-[11px] text-gray-400 mb-1">Fecha límite o nota (opcional)</label>
+              <input id="debt-note" type="text" placeholder="Ej. Pagar los 15 de cada mes"
+                class="w-full bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-rose-400" />
+            </div>
+            <button type="submit"
+              class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-[0.98] text-white font-bold text-sm transition shadow-lg shadow-rose-900/20">
+              Guardar deuda
+            </button>
+          </form>
+        </div>
+
+        <div class="space-y-3" id="debts-list"></div>
+      </section>
+
+      <!-- ==================== PESTAÑA 5: POR CATEGORÍA / HISTORIAL ==================== -->
+      <section id="tab-categorias" class="tab-fade hidden space-y-4">
+
+        <!-- Selector de mes actual vs meses archivados -->
+        <div class="bg-[#1a1f26] border border-[#2a313c] rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-base">🗂️</span>
+            <div class="min-w-0">
+              <p class="text-[10px] text-gray-400 uppercase font-semibold">Periodo visible</p>
+              <p id="archive-status-label" class="text-xs font-bold text-white truncate">Mes actual</p>
+            </div>
+          </div>
+          <select id="archive-month-select"
+            class="bg-[#111418] border border-[#2a313c] rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400">
+            <option value="current">Mes actual</option>
+          </select>
+        </div>
+
+        <div class="bg-[#1a1f26] border border-[#2a313c] rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-white">Gastos por Categoría</h2>
+              <p id="analytics-subtitle" class="text-[11px] text-gray-400">Análisis acumulado del mes</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] text-gray-400 uppercase font-semibold">Total</p>
+              <p id="analytics-total-spent" class="text-lg font-extrabold text-sky-400">Q0</p>
+            </div>
+          </div>
+          <div id="analytics-bars-container" class="space-y-3"></div>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">Filtrar historial</h3>
+          <div id="category-filter-chips" class="flex gap-2 overflow-x-auto pb-1 no-scrollbar"></div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Detalle de gastos</h3>
+            <span id="analytics-filtered-count" class="text-[11px] text-gray-400">0 registros</span>
+          </div>
+          <div id="analytics-history-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== PESTAÑA 6: CONTROLES ==================== -->
+      <section id="tab-controles" class="tab-fade hidden space-y-4">
+        <div class="flex items-center justify-between px-1">
+          <div>
+            <h2 class="text-sm font-bold text-white">Controles Mensuales</h2>
+            <p class="text-[11px] text-gray-400">Monitorea tus topes de comida, servicios, gasolina y plataformas</p>
+          </div>
+        </div>
+
+        <div class="bg-[#1a1f26] border border-amber-500/30 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-2">
+              <span class="text-base">🍽️</span>
+              <h3 class="text-xs font-bold text-white uppercase tracking-wide">Control de Comida (Mes)</h3>
+            </div>
+            <span id="food-tracker-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">0% usado</span>
+          </div>
+          <div class="flex items-baseline justify-between mb-2">
+            <p class="text-sm font-bold text-white"><span id="food-spent-amount">Q0</span> <span class="text-xs font-normal text-gray-400">gastado</span></p>
+            <p class="text-xs text-gray-400">Tope: <strong id="food-budget-cap" class="text-amber-300">Q1,000</strong></p>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-[#111418] overflow-hidden border border-[#2a313c]">
+            <div id="food-progress-bar" class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <p id="food-remaining-text" class="text-[11px] text-gray-400 mt-2">Te quedan <strong class="text-emerald-400">Q1,000</strong> disponibles para comida este mes.</p>
+        </div>
+
+        <div class="bg-[#1a1f26] border border-sky-500/30 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-2">
+              <span class="text-base">💡</span>
+              <h3 class="text-xs font-bold text-white uppercase tracking-wide">Control de Servicios (Mes)</h3>
+            </div>
+            <span id="services-tracker-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300">0% usado</span>
+          </div>
+          <div class="flex items-baseline justify-between mb-2">
+            <p class="text-sm font-bold text-white"><span id="services-spent-amount">Q0</span> <span class="text-xs font-normal text-gray-400">gastado</span></p>
+            <p class="text-xs text-gray-400">Tope: <strong id="services-budget-cap" class="text-sky-300">Q800</strong></p>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-[#111418] overflow-hidden border border-[#2a313c]">
+            <div id="services-progress-bar" class="h-full bg-sky-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <p id="services-remaining-text" class="text-[11px] text-gray-400 mt-2">Te quedan <strong class="text-emerald-400">Q800</strong> disponibles para servicios este mes.</p>
+        </div>
+
+        <div class="bg-[#1a1f26] border border-emerald-500/30 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-2">
+              <span class="text-base">⛽</span>
+              <h3 class="text-xs font-bold text-white uppercase tracking-wide">Control de Gasolina (Mes)</h3>
+            </div>
+            <span id="gas-tracker-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">0% usado</span>
+          </div>
+          <div class="flex items-baseline justify-between mb-2">
+            <p class="text-sm font-bold text-white"><span id="gas-spent-amount">Q0</span> <span class="text-xs font-normal text-gray-400">gastado</span></p>
+            <p class="text-xs text-gray-400">Tope base: <strong id="gas-budget-cap" class="text-emerald-300">Q800</strong></p>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-[#111418] overflow-hidden border border-[#2a313c]">
+            <div id="gas-progress-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <p id="gas-remaining-text" class="text-[11px] text-gray-400 mt-2">Te quedan <strong class="text-emerald-400">Q800</strong> de tu gasolina base este mes.</p>
+          <p id="gas-uber-note" class="text-[10px] text-purple-300/90 mt-1.5 hidden"></p>
+        </div>
+
+        <div class="bg-[#1a1f26] border border-purple-500/30 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-2">
+              <span class="text-base">📱</span>
+              <h3 class="text-xs font-bold text-white uppercase tracking-wide">Control de Plataformas (Mes)</h3>
+            </div>
+            <span id="platforms-tracker-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300">0% usado</span>
+          </div>
+          <div class="flex items-baseline justify-between mb-2">
+            <p class="text-sm font-bold text-white"><span id="platforms-spent-amount">Q0</span> <span class="text-xs font-normal text-gray-400">gastado</span></p>
+            <p class="text-xs text-gray-400">Tope: <strong id="platforms-budget-cap" class="text-purple-300">Q350</strong></p>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-[#111418] overflow-hidden border border-[#2a313c]">
+            <div id="platforms-progress-bar" class="h-full bg-purple-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <p id="platforms-remaining-text" class="text-[11px] text-gray-400 mt-2">Te quedan <strong class="text-emerald-400">Q350</strong> disponibles para plataformas este mes.</p>
+        </div>
+
+        <div class="bg-[#1a1f26] border border-pink-500/30 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-2">
+              <span class="text-base">❤️</span>
+              <h3 class="text-xs font-bold text-white uppercase tracking-wide">Control de Citas (Mes)</h3>
+            </div>
+            <span id="citas-tracker-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300">0% usado</span>
+          </div>
+          <div class="flex items-baseline justify-between mb-2">
+            <p class="text-sm font-bold text-white"><span id="citas-spent-amount">Q0</span> <span class="text-xs font-normal text-gray-400">gastado</span></p>
+            <p class="text-xs text-gray-400">Tope: <strong id="citas-budget-cap" class="text-pink-300">Q500</strong></p>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-[#111418] overflow-hidden border border-[#2a313c]">
+            <div id="citas-progress-bar" class="h-full bg-pink-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <p id="citas-remaining-text" class="text-[11px] text-gray-400 mt-2">Te quedan <strong class="text-emerald-400">Q500</strong> disponibles para citas este mes.</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Barra de navegación inferior fija (6 pestañas) -->
+    <nav class="fixed bottom-0 w-full max-w-md bg-[#111418]/95 backdrop-blur-lg border-t border-[#2a313c] px-1 py-2 grid grid-cols-6 gap-0.5 z-30">
+      <button type="button" data-tab="resumen" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-emerald-400 bg-emerald-500/10 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
+        </svg>
+        <span class="text-[9px] font-semibold">Inicio</span>
+      </button>
+
+      <button type="button" data-tab="controles" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-gray-400 hover:text-white transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+        </svg>
+        <span class="text-[9px] font-semibold">Controles</span>
+      </button>
+
+      <button type="button" data-tab="uber" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-gray-400 hover:text-white transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+        <span class="text-[9px] font-semibold">Uber</span>
+      </button>
+
+      <button type="button" data-tab="gastos" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-gray-400 hover:text-white transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+        </svg>
+        <span class="text-[9px] font-semibold">Gastos</span>
+      </button>
+
+      <button type="button" data-tab="deudas" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-gray-400 hover:text-white transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+        </svg>
+        <span class="text-[9px] font-semibold">Deudas</span>
+      </button>
+
+      <button type="button" data-tab="categorias" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-gray-400 hover:text-white transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        <span class="text-[9px] font-semibold">Categorías</span>
+      </button>
+    </nav>
+
+    <!-- Modal para registrar abono a una deuda -->
+    <div id="payment-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+      <form id="form-debt-payment" class="bg-[#1a1f26] border border-[#2a313c] rounded-2xl p-5 w-full max-w-xs space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Registrar abono</h3>
+          <button type="button" id="btn-close-payment" class="text-gray-400 hover:text-white text-lg leading-none">&times;</button>
+        </div>
+        <p id="payment-debt-title" class="text-xs text-rose-300 font-semibold"></p>
+        <input type="hidden" id="payment-debt-id" />
+        <div class="space-y-3">
+          <div>
+            <label for="payment-date" class="block text-[11px] text-gray-400 mb-1">Fecha del abono</label>
+            <input id="payment-date" type="date" required
+              class="w-full bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label for="payment-amount" class="block text-[11px] text-gray-400 mb-1">Monto del abono (Q)</label>
+            <input id="payment-amount" type="number" min="1" step="1" required placeholder="Ej. 900"
+              class="w-full bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2 text-sm text-white font-bold focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label for="payment-note" class="block text-[11px] text-gray-400 mb-1">Nota (opcional)</label>
+            <input id="payment-note" type="text" placeholder="Ej. Abono quincenal"
+              class="w-full bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" id="btn-cancel-payment" class="flex-1 py-2.5 rounded-xl bg-[#111418] border border-[#2a313c] text-gray-300 text-xs font-semibold hover:bg-[#222831]">Cancelar</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-gray-950 text-xs font-bold">Aplicar abono</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Modal para editar un gasto existente -->
+    <div id="edit-expense-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+      <form id="form-edit-expense" class="bg-[#1a1f26] border border-[#2a313c] rounded-2xl p-5 w-full max-w-xs space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Editar gasto</h3>
+          <button type="button" id="btn-close-edit-exp" class="text-gray-400 hover:text-white text-lg leading-none">&times;</button>
+        </div>
+        <input type="hidden" id="edit-exp-id" />
+        <div class="space-y-3">
+          <div>
+            <label for="edit-exp-date" class="block text-[11px] text-gray-400 mb-1">Fecha</label>
+            <input id="edit-exp-date" type="date" required
+              class="w-full bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label for="edit-exp-amount" class="block text-[11px] text-gray-400 mb-1">Monto (Q)</label>
+            <input id="edit-exp-amount" type="number" min="1" step="1" required
+              class="w-full bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2 text-sm text-white font-bold focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label for="edit-exp-category" class="block text-[11px] text-gray-400 mb-1">Categoría</label>
+            <select id="edit-exp-category"
+              class="w-full bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+              <option value="comida">🍽️ Comida</option>
+              <option value="gasolina">⛽ Gasolina</option>
+              <option value="servicios">💡 Servicios</option>
+              <option value="mantenimiento">🔧 Carro / Mantenimiento</option>
+              <option value="universidad">🎓 Universidad</option>
+              <option value="plataformas">📱 Plataformas</option>
+              <option value="citas">❤️ Citas</option>
+              <option value="personales">🛍️ Gastos personales</option>
+              <option value="vivienda">🏡 Gastos de vivienda</option>
+              <option value="deudas">💳 Deudas</option>
+              <option value="otros">📦 Otros / Imprevistos</option>
+            </select>
+          </div>
+          <div>
+            <label for="edit-exp-desc" class="block text-[11px] text-gray-400 mb-1">Concepto / Descripción</label>
+            <input id="edit-exp-desc" type="text" required
+              class="w-full bg-[#111418] border border-[#2a313c] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" id="btn-cancel-edit-exp" class="flex-1 py-2.5 rounded-xl bg-[#111418] border border-[#2a313c] text-gray-300 text-xs font-semibold hover:bg-[#222831]">Cancelar</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 text-xs font-bold">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Modal de confirmación para archivar y reiniciar mes -->
+    <div id="reset-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+      <div class="bg-[#1a1f26] border border-[#2a313c] rounded-2xl p-5 w-full max-w-xs space-y-4 shadow-2xl">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center text-lg">🗂️</div>
+          <div>
+            <h3 class="text-sm font-bold text-white">¿Archivar y reiniciar mes?</h3>
+            <p class="text-xs text-gray-400 mt-0.5">Guardaremos una copia en tu historial de meses antes de limpiar los turnos y gastos actuales. Tus deudas y presupuesto se mantienen.</p>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-cancel-reset" class="flex-1 py-2.5 rounded-xl bg-[#111418] border border-[#2a313c] text-gray-300 text-xs font-semibold hover:bg-[#222831]">Cancelar</button>
+          <button id="btn-confirm-reset" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-gray-950 text-xs font-bold">Archivar y reiniciar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-emerald-500 text-gray-950 text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300">
+      Mensaje
+    </div>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'control_financiero_q_v1';
+
+    const DEFAULT_DEBTS = [
+      {
+        id: 'deuda-inicial-5000',
+        name: 'Deuda Actual',
+        type: 'Tarjeta de crédito',
+        initialAmount: 5000,
+        monthlyTarget: 900,
+        note: 'Plan sugerido de 6 meses',
+        payments: []
+      }
+    ];
+
+    const DEFAULT_STATE = {
+      baseIncome: 7500,
+      uberEstimate: 500,
+      budget: {
+        alquiler: 1500,
+        servicios: 800,
+        carro: 1500,
+        gasolina: 800,
+        universidad: 1800,
+        comida: 1000,
+        plataformas: 350,
+        citas: 500
+      },
+      uberLogs: [],
+      expenseLogs: [],
+      debts: structuredClone(DEFAULT_DEBTS),
+      archives: [] // { id, label, savedAt, uberLogs, expenseLogs, totalExpenses, uberNet }
+    };
+
+    const CATEGORY_META = {
+      comida:        { label: 'Comida',                icon: '🍽️', color: 'text-amber-400',   bar: 'bg-amber-400',   bg: 'bg-amber-500/15',   budgetKey: 'comida' },
+      gasolina:      { label: 'Gasolina',              icon: '⛽', color: 'text-emerald-400', bar: 'bg-emerald-400', bg: 'bg-emerald-500/15', budgetKey: 'gasolina' },
+      servicios:     { label: 'Servicios',             icon: '💡', color: 'text-sky-400',     bar: 'bg-sky-400',     bg: 'bg-sky-500/15',     budgetKey: 'servicios' },
+      mantenimiento: { label: 'Carro / Mantenimiento', icon: '🔧', color: 'text-teal-400',    bar: 'bg-teal-400',    bg: 'bg-teal-500/15',    budgetKey: 'carro' },
+      universidad:   { label: 'Universidad',           icon: '🎓', color: 'text-indigo-400',  bar: 'bg-indigo-400',  bg: 'bg-indigo-500/15',  budgetKey: 'universidad' },
+      plataformas:   { label: 'Plataformas',           icon: '📱', color: 'text-purple-400',  bar: 'bg-purple-400',  bg: 'bg-purple-500/15',  budgetKey: 'plataformas' },
+      citas:         { label: 'Citas',                 icon: '❤️', color: 'text-pink-400',    bar: 'bg-pink-400',    bg: 'bg-pink-500/15',    budgetKey: 'citas' },
+      personales:    { label: 'Gastos personales',     icon: '🛍️', color: 'text-fuchsia-400', bar: 'bg-fuchsia-400', bg: 'bg-fuchsia-500/15', budgetKey: null },
+      vivienda:      { label: 'Gastos de vivienda',    icon: '🏡', color: 'text-lime-400',    bar: 'bg-lime-400',    bg: 'bg-lime-500/15',    budgetKey: null },
+      deudas:        { label: 'Deudas',                icon: '💳', color: 'text-rose-400',    bar: 'bg-rose-400',    bg: 'bg-rose-500/15',    budgetKey: null },
+      otros:         { label: 'Otros / Imprevistos',   icon: '📦', color: 'text-orange-400',  bar: 'bg-orange-400',  bg: 'bg-orange-500/15',  budgetKey: null },
+    };
+
+    let activeCategoryFilter = 'todas';
+    let selectedArchiveId = 'current';
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          budget: { ...DEFAULT_STATE.budget, ...(parsed.budget || {}) },
+          uberLogs: Array.isArray(parsed.uberLogs) ? parsed.uberLogs : [],
+          expenseLogs: Array.isArray(parsed.expenseLogs) ? parsed.expenseLogs : [],
+          debts: Array.isArray(parsed.debts) && parsed.debts.length > 0 ? parsed.debts : structuredClone(DEFAULT_DEBTS),
+          archives: Array.isArray(parsed.archives) ? parsed.archives : [],
+        };
+      } catch (e) {
+        console.error('Error leyendo localStorage:', e);
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Error guardando en localStorage:', e);
+      }
+    }
+
+    function fmtQ(num) {
+      const n = Math.round(Number(num) || 0);
+      const sign = n < 0 ? '-' : '';
+      return `${sign}Q${Math.abs(n).toLocaleString('es-GT')}`;
+    }
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = `fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-xs font-bold shadow-xl transition-all duration-300 ${
+        isError ? 'bg-red-500 text-white' : 'bg-emerald-400 text-gray-950'
+      }`;
+      toast.style.opacity = '1';
+      toast.style.transform = 'translate(-50%, 0)';
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translate(-50%, -8px)';
+      }, 2400);
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - offset * 60000);
+      return local.toISOString().split('T')[0];
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+      return `${Number(d)} ${months[Number(m) - 1]}`;
+    }
+
+    function formatDuration(hoursFloat) {
+      const totalMins = Math.round((Number(hoursFloat) || 0) * 60);
+      const h = Math.floor(totalMins / 60);
+      const m = totalMins % 60;
+      if (h === 0) return `${m} min`;
+      if (m === 0) return `${h}h`;
+      return `${h}h ${m}m`;
+    }
+
+    function getUberTotals(logs = state.uberLogs) {
+      return logs.reduce((acc, log) => {
+        const gross = Number(log.gross) || 0;
+        const gas = Number(log.gas) || 0;
+        const hours = Number(log.hours) || 0;
+        acc.gross += gross;
+        acc.gas += gas;
+        acc.net += (gross - gas);
+        acc.hours += hours;
+        return acc;
+      }, { gross: 0, gas: 0, net: 0, hours: 0 });
+    }
+
+    function getExpenseTotals(logs = state.expenseLogs) {
+      const byCat = {};
+      Object.keys(CATEGORY_META).forEach(k => byCat[k] = 0);
+      let total = 0;
+      logs.forEach(log => {
+        const amt = Number(log.amount) || 0;
+        total += amt;
+        if (byCat[log.category] !== undefined) byCat[log.category] += amt;
+        else byCat.otros += amt;
+      });
+      return { total, byCat };
+    }
+
+    function getActiveLogs() {
+      if (selectedArchiveId === 'current') {
+        return { label: 'Mes actual', isArchive: false, expenseLogs: state.expenseLogs, uberLogs: state.uberLogs };
+      }
+      const found = (state.archives || []).find(a => a.id === selectedArchiveId);
+      if (!found) {
+        selectedArchiveId = 'current';
+        return { label: 'Mes actual', isArchive: false, expenseLogs: state.expenseLogs, uberLogs: state.uberLogs };
+      }
+      return {
+        label: found.label,
+        isArchive: true,
+        expenseLogs: found.expenseLogs || [],
+        uberLogs: found.uberLogs || []
+      };
+    }
+
+    function renderArchiveSelector() {
+      const select = document.getElementById('archive-month-select');
+      if (!select) return;
+      const archives = Array.isArray(state.archives) ? state.archives : [];
+      select.innerHTML = `<option value="current">Mes actual</option>` + archives.map(a =>
+        `<option value="${a.id}">${a.label}</option>`
+      ).join('');
+      select.value = selectedArchiveId;
+    }
+
+    function renderSummary() {
+      const b = state.budget;
+      const subVivienda = Number(b.alquiler) + Number(b.servicios);
+      const subTransporte = Number(b.carro) + Number(b.gasolina) + Number(b.universidad);
+      const subEstilo = Number(b.comida) + Number(b.plataformas) + Number(b.citas || 0);
+      const totalExpenses = subVivienda + subTransporte + subEstilo;
+
+      const uberTotals = getUberTotals();
+      const uberIncome = uberTotals.net;
+
+      const totalIncome = Number(state.baseIncome) + uberIncome;
+      const surplus = totalIncome - totalExpenses;
+      const savingsRate = totalIncome > 0 ? Math.round((surplus / totalIncome) * 100) : 0;
+
+      document.getElementById('summary-total-expenses').textContent = fmtQ(totalExpenses);
+      const surplusEl = document.getElementById('summary-surplus');
+      surplusEl.textContent = fmtQ(surplus);
+      surplusEl.className = `text-lg font-extrabold ${surplus >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+      document.getElementById('summary-savings-rate').textContent = `${savingsRate}%`;
+      document.getElementById('summary-total-income').textContent = fmtQ(totalIncome);
+
+      const uberInput = document.getElementById('input-uber-estimate');
+      const uberLabel = document.getElementById('uber-income-label');
+      const uberBadge = document.getElementById('uber-mode-badge');
+      uberInput.value = Math.round(uberTotals.net);
+      uberInput.disabled = true;
+      uberLabel.textContent = 'Neto Uber (Mes)';
+      uberBadge.textContent = state.uberLogs.length > 0 ? `${state.uberLogs.length} ${state.uberLogs.length === 1 ? 'turno' : 'turnos'}` : 'Auto';
+      uberBadge.className = 'text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-medium';
+
+      const safeTotal = totalExpenses > 0 ? totalExpenses : 1;
+      const pViv = Math.round((subVivienda / safeTotal) * 100);
+      const pTra = Math.round((subTransporte / safeTotal) * 100);
+      const pEst = Math.max(0, 100 - pViv - pTra);
+
+      document.getElementById('bar-vivienda').style.width = `${pViv}%`;
+      document.getElementById('bar-transporte').style.width = `${pTra}%`;
+      document.getElementById('bar-estilo').style.width = `${pEst}%`;
+
+      document.getElementById('pct-vivienda').textContent = `${pViv}%`;
+      document.getElementById('pct-transporte').textContent = `${pTra}%`;
+      document.getElementById('pct-estilo').textContent = `${pEst}%`;
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('subtotal-vivienda', fmtQ(subVivienda));
+      setTxt('subtotal-transporte', fmtQ(subTransporte));
+      setTxt('subtotal-estilo', fmtQ(subEstilo));
+
+      const expTotals = getExpenseTotals();
+      const foodSpent = expTotals.byCat.comida;
+      const foodCap = Number(b.comida) || 1;
+      const foodPct = Math.min(100, Math.round((foodSpent / foodCap) * 100));
+      const foodRemaining = foodCap - foodSpent;
+
+      document.getElementById('food-spent-amount').textContent = fmtQ(foodSpent);
+      document.getElementById('food-budget-cap').textContent = fmtQ(foodCap);
+      const bar = document.getElementById('food-progress-bar');
+      bar.style.width = `${foodPct}%`;
+      bar.className = `h-full rounded-full transition-all duration-300 ${
+        foodPct >= 100 ? 'bg-red-500' : foodPct >= 80 ? 'bg-orange-400' : 'bg-amber-400'
+      }`;
+      const badge = document.getElementById('food-tracker-badge');
+      badge.textContent = `${foodPct}% usado`;
+      badge.className = `text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+        foodPct >= 100 ? 'bg-red-500/20 text-red-300' : 'bg-amber-500/20 text-amber-300'
+      }`;
+      const remText = document.getElementById('food-remaining-text');
+      remText.innerHTML = foodRemaining >= 0
+        ? `Te quedan <strong class="text-emerald-400">${fmtQ(foodRemaining)}</strong> disponibles para comida este mes.`
+        : `Te pasaste por <strong class="text-red-400">${fmtQ(Math.abs(foodRemaining))}</strong> de tu tope de comida.`;
+
+      const servicesSpent = expTotals.byCat.servicios || 0;
+      const servicesCap = Number(b.servicios) || 1;
+      const servicesPct = Math.min(100, Math.round((servicesSpent / servicesCap) * 100));
+      const servicesRemaining = servicesCap - servicesSpent;
+
+      document.getElementById('services-spent-amount').textContent = fmtQ(servicesSpent);
+      document.getElementById('services-budget-cap').textContent = fmtQ(servicesCap);
+      const servicesBar = document.getElementById('services-progress-bar');
+      servicesBar.style.width = `${servicesPct}%`;
+      servicesBar.className = `h-full rounded-full transition-all duration-300 ${
+        servicesPct >= 100 ? 'bg-red-500' : servicesPct >= 80 ? 'bg-orange-400' : 'bg-sky-400'
+      }`;
+      const servicesBadge = document.getElementById('services-tracker-badge');
+      servicesBadge.textContent = `${servicesPct}% usado`;
+      servicesBadge.className = `text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+        servicesPct >= 100 ? 'bg-red-500/20 text-red-300' : 'bg-sky-500/20 text-sky-300'
+      }`;
+      const servicesRemText = document.getElementById('services-remaining-text');
+      servicesRemText.innerHTML = servicesRemaining >= 0
+        ? `Te quedan <strong class="text-emerald-400">${fmtQ(servicesRemaining)}</strong> disponibles para servicios este mes.`
+        : `Te pasaste por <strong class="text-red-400">${fmtQ(Math.abs(servicesRemaining))}</strong> de tu tope de servicios.`;
+
+      const gasSpent = expTotals.byCat.gasolina || 0;
+      const gasCap = Number(b.gasolina) || 1;
+      const gasPct = Math.min(100, Math.round((gasSpent / gasCap) * 100));
+      const gasRemaining = gasCap - gasSpent;
+
+      document.getElementById('gas-spent-amount').textContent = fmtQ(gasSpent);
+      document.getElementById('gas-budget-cap').textContent = fmtQ(gasCap);
+      const gasBar = document.getElementById('gas-progress-bar');
+      gasBar.style.width = `${gasPct}%`;
+      gasBar.className = `h-full rounded-full transition-all duration-300 ${
+        gasPct >= 100 ? 'bg-red-500' : gasPct >= 80 ? 'bg-orange-400' : 'bg-emerald-400'
+      }`;
+      const gasBadge = document.getElementById('gas-tracker-badge');
+      gasBadge.textContent = `${gasPct}% usado`;
+      gasBadge.className = `text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+        gasPct >= 100 ? 'bg-red-500/20 text-red-300' : 'bg-emerald-500/20 text-emerald-300'
+      }`;
+      const gasRemText = document.getElementById('gas-remaining-text');
+      const gasUberNote = document.getElementById('gas-uber-note');
+      if (gasRemaining >= 0) {
+        gasRemText.innerHTML = `Te quedan <strong class="text-emerald-400">${fmtQ(gasRemaining)}</strong> de tu gasolina base este mes.`;
+        if (uberTotals.gas > 0) {
+          gasUberNote.textContent = `🚗 En tus turnos de Uber ya registraste ${fmtQ(uberTotals.gas)} de gasolina extra (ya descontada de tu neto).`;
+          gasUberNote.classList.remove('hidden');
+        } else {
+          gasUberNote.classList.add('hidden');
+        }
+      } else {
+        const extraNeeded = Math.abs(gasRemaining);
+        gasRemText.innerHTML = `Te pasaste por <strong class="text-red-400">${fmtQ(extraNeeded)}</strong>. <span class="text-purple-300 font-semibold">Compénsalo con ingresos de Uber.</span>`;
+        if (uberTotals.net > 0) {
+          const afterGas = uberTotals.net - extraNeeded;
+          gasUberNote.textContent = afterGas >= 0
+            ? `✓ Tu neto de Uber (${fmtQ(uberTotals.net)}) cubre este adicional y te deja ${fmtQ(afterGas)} libres.`
+            : `⚠️ Te faltan ${fmtQ(Math.abs(afterGas))} en Uber neto para cubrir este adicional.`;
+          gasUberNote.classList.remove('hidden');
+        } else {
+          gasUberNote.classList.add('hidden');
+        }
+      }
+
+      const platformsSpent = expTotals.byCat.plataformas || 0;
+      const platformsCap = Number(b.plataformas) || 1;
+      const platformsPct = Math.min(100, Math.round((platformsSpent / platformsCap) * 100));
+      const platformsRemaining = platformsCap - platformsSpent;
+
+      document.getElementById('platforms-spent-amount').textContent = fmtQ(platformsSpent);
+      document.getElementById('platforms-budget-cap').textContent = fmtQ(platformsCap);
+      const platformsBar = document.getElementById('platforms-progress-bar');
+      platformsBar.style.width = `${platformsPct}%`;
+      platformsBar.className = `h-full rounded-full transition-all duration-300 ${
+        platformsPct >= 100 ? 'bg-red-500' : platformsPct >= 80 ? 'bg-orange-400' : 'bg-purple-400'
+      }`;
+      const platformsBadge = document.getElementById('platforms-tracker-badge');
+      platformsBadge.textContent = `${platformsPct}% usado`;
+      platformsBadge.className = `text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+        platformsPct >= 100 ? 'bg-red-500/20 text-red-300' : 'bg-purple-500/20 text-purple-300'
+      }`;
+      const platformsRemText = document.getElementById('platforms-remaining-text');
+      platformsRemText.innerHTML = platformsRemaining >= 0
+        ? `Te quedan <strong class="text-emerald-400">${fmtQ(platformsRemaining)}</strong> disponibles para plataformas este mes.`
+        : `Te pasaste por <strong class="text-red-400">${fmtQ(Math.abs(platformsRemaining))}</strong> de tu tope de plataformas.`;
+
+      const citasSpent = expTotals.byCat.citas || 0;
+      const citasCap = Number(b.citas) || 1;
+      const citasPct = Math.min(100, Math.round((citasSpent / citasCap) * 100));
+      const citasRemaining = citasCap - citasSpent;
+
+      document.getElementById('citas-spent-amount').textContent = fmtQ(citasSpent);
+      document.getElementById('citas-budget-cap').textContent = fmtQ(citasCap);
+      const citasBar = document.getElementById('citas-progress-bar');
+      citasBar.style.width = `${citasPct}%`;
+      citasBar.className = `h-full rounded-full transition-all duration-300 ${
+        citasPct >= 100 ? 'bg-red-500' : citasPct >= 80 ? 'bg-orange-400' : 'bg-pink-400'
+      }`;
+      const citasBadge = document.getElementById('citas-tracker-badge');
+      citasBadge.textContent = `${citasPct}% usado`;
+      citasBadge.className = `text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+        citasPct >= 100 ? 'bg-red-500/20 text-red-300' : 'bg-pink-500/20 text-pink-300'
+      }`;
+      const citasRemText = document.getElementById('citas-remaining-text');
+      citasRemText.innerHTML = citasRemaining >= 0
+        ? `Te quedan <strong class="text-emerald-400">${fmtQ(citasRemaining)}</strong> disponibles para citas este mes.`
+        : `Te pasaste por <strong class="text-red-400">${fmtQ(Math.abs(citasRemaining))}</strong> de tu tope de citas.`;
+    }
+
+    function renderUberTab() {
+      const totals = getUberTotals();
+      document.getElementById('uber-stat-net').textContent = fmtQ(totals.net);
+      document.getElementById('uber-stat-gross').textContent = fmtQ(totals.gross);
+      document.getElementById('uber-stat-gas').textContent = fmtQ(totals.gas);
+      document.getElementById('uber-stat-hours').textContent = `${totals.hours.toFixed(1).replace(/\.0$/, '')} hrs`;
+      const hourly = totals.hours > 0 ? totals.net / totals.hours : 0;
+      document.getElementById('uber-stat-hourly').textContent = `${fmtQ(hourly)}/h`;
+
+      const list = document.getElementById('uber-history-list');
+      if (state.uberLogs.length === 0) {
+        list.innerHTML = `
+          <div class="bg-[#1a1f26]/60 border border-dashed border-[#2a313c] rounded-2xl p-6 text-center">
+            <p class="text-sm text-gray-400 font-medium">Aún no hay turnos registrados</p>
+            <p class="text-xs text-gray-500 mt-1">Al agregar tu primer turno, el neto real reemplazará el estimado de Q${state.uberEstimate} en Resumen.</p>
+          </div>`;
+        return;
+      }
+
+      const sorted = [...state.uberLogs].sort((a, b) => b.date.localeCompare(a.date));
+      list.innerHTML = sorted.map(log => {
+        const net = (Number(log.gross) || 0) - (Number(log.gas) || 0);
+        const h = Number(log.hours) || 0;
+        const timeRange = (log.startTime && log.endTime) ? `${log.startTime} - ${log.endTime}` : '';
+        const durationLabel = h > 0 ? formatDuration(h) : 'Sin horas';
+        const rateText = h > 0 ? `${fmtQ(net / h)}/h · ${durationLabel}` : 'Sin horas';
+        return `
+          <div class="bg-[#1a1f26] border border-[#2a313c] rounded-2xl p-3 flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold text-white">${formatShortDate(log.date)}</span>
+                ${timeRange ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 font-medium">${timeRange}</span>` : ''}
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 font-medium">${rateText}</span>
+              </div>
+              <p class="text-[11px] text-gray-400 mt-1">Bruto ${fmtQ(log.gross)} − Gas ${fmtQ(log.gas)}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-sm font-extrabold ${net >= 0 ? 'text-emerald-400' : 'text-red-400'}">${fmtQ(net)}</span>
+              <button data-del-uber="${log.id}" title="Eliminar turno" class="p-1.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderExpensesTab() {
+      const totals = getExpenseTotals();
+      document.getElementById('expenses-total-var').textContent = fmtQ(totals.total);
+
+      const catGrid = document.getElementById('expenses-category-summary');
+      const activeCats = Object.entries(CATEGORY_META).filter(([key]) => totals.byCat[key] > 0);
+      const catsToShow = activeCats.length > 0
+        ? activeCats
+        : ['comida', 'gasolina', 'servicios', 'mantenimiento'].map(k => [k, CATEGORY_META[k]]);
+
+      catGrid.innerHTML = catsToShow.map(([key, meta]) => `
+        <div class="bg-[#111418] border border-[#2a313c] rounded-xl p-2.5 flex items-center justify-between">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-sm">${meta.icon}</span>
+            <span class="text-[11px] text-gray-300 truncate font-medium">${meta.label}</span>
+          </div>
+          <span class="text-xs font-bold ${meta.color} ml-1">${fmtQ(totals.byCat[key])}</span>
+        </div>
+      `).join('');
+
+      const list = document.getElementById('expenses-history-list');
+      if (state.expenseLogs.length === 0) {
+        list.innerHTML = `
+          <div class="bg-[#1a1f26]/60 border border-dashed border-[#2a313c] rounded-2xl p-6 text-center">
+            <p class="text-sm text-gray-400 font-medium">Sin gastos variables registrados</p>
+            <p class="text-xs text-gray-500 mt-1">Anota tus compras de comida para ver tu progreso frente al tope de Q${state.budget.comida}.</p>
+          </div>`;
+        return;
+      }
+
+      const sorted = [...state.expenseLogs].sort((a, b) => b.date.localeCompare(a.date));
+      list.innerHTML = sorted.map(log => {
+        const meta = CATEGORY_META[log.category] || CATEGORY_META.otros;
+        return `
+          <div class="bg-[#1a1f26] border border-[#2a313c] rounded-2xl p-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl ${meta.bg} flex items-center justify-center text-base shrink-0">${meta.icon}</div>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-white truncate">${log.desc}</p>
+                <p class="text-[10px] text-gray-400 mt-0.5">${formatShortDate(log.date)} · ${meta.label}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-sm font-bold text-white mr-1">${fmtQ(log.amount)}</span>
+              <button data-edit-exp="${log.id}" title="Editar gasto" class="p-1.5 rounded-lg text-gray-500 hover:text-amber-400 hover:bg-amber-500/10 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+              </button>
+              <button data-del-exp="${log.id}" title="Eliminar gasto" class="p-1.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderDebtsTab() {
+      let totalInitial = 0;
+      let totalPaid = 0;
+      state.debts.forEach(d => {
+        const init = Number(d.initialAmount) || 0;
+        const paid = (d.payments || []).reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        totalInitial += init;
+        totalPaid += paid;
+      });
+      const totalRemaining = Math.max(0, totalInitial - totalPaid);
+      const globalPct = totalInitial > 0 ? Math.min(100, Math.round((totalPaid / totalInitial) * 100)) : 0;
+
+      document.getElementById('debt-total-remaining').textContent = fmtQ(totalRemaining);
+      document.getElementById('debt-total-paid').textContent = fmtQ(totalPaid);
+      document.getElementById('debt-global-pct').textContent = `${globalPct}%`;
+      document.getElementById('debt-global-bar').style.width = `${globalPct}%`;
+
+      const list = document.getElementById('debts-list');
+      if (state.debts.length === 0) {
+        list.innerHTML = `
+          <div class="bg-[#1a1f26]/60 border border-dashed border-[#2a313c] rounded-2xl p-6 text-center">
+            <p class="text-sm text-gray-400 font-medium">No tienes deudas registradas</p>
+            <p class="text-xs text-gray-500 mt-1">Usa el botón de arriba para añadir una deuda y llevar el control de tus abonos.</p>
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = state.debts.map(d => {
+        const init = Number(d.initialAmount) || 0;
+        const monthly = Number(d.monthlyTarget) || 0;
+        const payments = Array.isArray(d.payments) ? d.payments : [];
+        const paid = payments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        const remaining = Math.max(0, init - paid);
+        const pct = init > 0 ? Math.min(100, Math.round((paid / init) * 100)) : 0;
+        const isPaidOff = remaining <= 0;
+        const monthsLeft = monthly > 0 && remaining > 0 ? Math.ceil(remaining / monthly) : 0;
+
+        const paymentsHtml = payments.length > 0
+          ? `<div class="mt-3 pt-2.5 border-t border-[#2a313c]/70 space-y-1.5">
+              <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Historial de abonos</p>
+              ${[...payments].sort((a, b) => b.date.localeCompare(a.date)).map(p => `
+                <div class="flex items-center justify-between text-[11px] bg-[#111418] px-2.5 py-1.5 rounded-lg">
+                  <span class="text-gray-300">${formatShortDate(p.date)}${p.note ? ' · ' + p.note : ''}</span>
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-emerald-400">-${fmtQ(p.amount)}</span>
+                    <button data-del-payment="${d.id}:${p.id}" title="Eliminar abono" class="text-gray-500 hover:text-red-400">×</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>`
+          : '';
+
+        return `
+          <div class="bg-[#1a1f26] border ${isPaidOff ? 'border-emerald-500/40' : 'border-[#2a313c]'} rounded-2xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-white flex items-center gap-2 flex-wrap">
+                  ${d.name}
+                  ${d.type ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/20 font-medium">${d.type}</span>` : ''}
+                  ${isPaidOff ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">¡Liquidada!</span>' : ''}
+                </h3>
+                ${d.note ? `<p class="text-[11px] text-gray-400 mt-0.5">${d.note}</p>` : ''}
+              </div>
+              <button data-del-debt="${d.id}" title="Eliminar deuda" class="p-1.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="flex items-baseline justify-between">
+              <div>
+                <span class="text-[10px] text-gray-400 uppercase font-semibold block">Saldo restante</span>
+                <span class="text-lg font-extrabold ${isPaidOff ? 'text-emerald-400' : 'text-white'}">${fmtQ(remaining)}</span>
+                <span class="text-[11px] text-gray-500"> de ${fmtQ(init)}</span>
+                <span class="text-[11px] text-emerald-400 font-semibold block mt-0.5">Abonado: ${fmtQ(paid)}</span>
+              </div>
+              <div class="text-right">
+                <span class="text-xs font-bold ${isPaidOff ? 'text-emerald-400' : 'text-rose-300'}">${pct}% pagado</span>
+                <p class="text-[10px] text-gray-400 mt-0.5">
+                  ${isPaidOff ? 'Meta alcanzada' : (monthsLeft > 0 ? `≈ ${monthsLeft} ${monthsLeft === 1 ? 'mes' : 'meses'} (a ${fmtQ(monthly)}/mes)` : 'Define abono mensual')}
+                </p>
+              </div>
+            </div>
+
+            <div class="w-full h-2.5 rounded-full bg-[#111418] overflow-hidden border border-[#2a313c]">
+              <div class="h-full ${isPaidOff ? 'bg-emerald-400' : 'bg-rose-500'} rounded-full transition-all duration-300" style="width: ${pct}%;"></div>
+            </div>
+
+            ${!isPaidOff ? `
+              <button data-open-payment="${d.id}" class="w-full py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition">
+                + Registrar abono
+              </button>
+            ` : ''}
+
+            ${paymentsHtml}
+          </div>`;
+      }).join('');
+    }
+
+    function renderCategoriesTab() {
+      renderArchiveSelector();
+      const activePeriod = getActiveLogs();
+      document.getElementById('archive-status-label').textContent = activePeriod.label;
+      document.getElementById('analytics-subtitle').textContent = activePeriod.isArchive
+        ? `Archivo guardado · ${activePeriod.label}`
+        : 'Análisis acumulado del mes';
+
+      const totals = getExpenseTotals(activePeriod.expenseLogs);
+      document.getElementById('analytics-total-spent').textContent = fmtQ(totals.total);
+
+      const barsContainer = document.getElementById('analytics-bars-container');
+      const entries = Object.entries(CATEGORY_META)
+        .map(([key, meta]) => ({ key, meta, spent: totals.byCat[key] || 0 }))
+        .sort((a, b) => b.spent - a.spent);
+
+      barsContainer.innerHTML = entries.map(({ key, meta, spent }) => {
+        const pctOfTotal = totals.total > 0 ? Math.round((spent / totals.total) * 100) : 0;
+        const budgetAmount = meta.budgetKey ? Number(state.budget[meta.budgetKey] || 0) : 0;
+        const budgetRatio = budgetAmount > 0 ? Math.min(100, Math.round((spent / budgetAmount) * 100)) : 0;
+        const isOver = budgetAmount > 0 && spent > budgetAmount;
+
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="flex items-center gap-1.5 font-semibold text-gray-200">
+                <span>${meta.icon}</span> ${meta.label}
+              </span>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-white">${fmtQ(spent)}</span>
+                <span class="text-[10px] text-gray-400 w-9 text-right">${pctOfTotal}%</span>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[#111418] overflow-hidden border border-[#2a313c]">
+              <div class="h-full ${isOver ? 'bg-red-500' : meta.bar} rounded-full transition-all duration-300" style="width: ${totals.total > 0 ? pctOfTotal : 0}%;"></div>
+            </div>
+            ${budgetAmount > 0 ? `
+              <p class="text-[10px] ${isOver ? 'text-red-400' : 'text-gray-500'}">
+                Presupuesto: ${fmtQ(budgetAmount)} (${budgetRatio}% usado)${isOver ? ' · ¡Excedido!' : ''}
+              </p>
+            ` : ''}
+          </div>`;
+      }).join('');
+
+      const chipsContainer = document.getElementById('category-filter-chips');
+      const allChip = { key: 'todas', label: 'Todas', icon: '📋' };
+      const chipItems = [allChip, ...Object.entries(CATEGORY_META).map(([key, m]) => ({ key, label: m.label, icon: m.icon }))];
+
+      chipsContainer.innerHTML = chipItems.map(item => {
+        const active = activeCategoryFilter === item.key;
+        return `
+          <button type="button" data-filter-cat="${item.key}"
+            class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+              active
+                ? 'bg-sky-500 text-gray-950 border-sky-400'
+                : 'bg-[#1a1f26] text-gray-300 border-[#2a313c] hover:bg-[#222831]'
+            }">
+            ${item.icon} ${item.label}
+          </button>`;
+      }).join('');
+
+      const filtered = activeCategoryFilter === 'todas'
+        ? activePeriod.expenseLogs
+        : activePeriod.expenseLogs.filter(e => e.category === activeCategoryFilter);
+      const sorted = [...filtered].sort((a, b) => b.date.localeCompare(a.date));
+
+      document.getElementById('analytics-filtered-count').textContent = `${sorted.length} ${sorted.length === 1 ? 'registro' : 'registros'}`;
+
+      const listEl = document.getElementById('analytics-history-list');
+      if (sorted.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-[#1a1f26]/60 border border-dashed border-[#2a313c] rounded-2xl p-6 text-center">
+            <p class="text-sm text-gray-400 font-medium">No hay gastos en este periodo o categoría</p>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = sorted.map(log => {
+        const meta = CATEGORY_META[log.category] || CATEGORY_META.otros;
+        const actionsHtml = activePeriod.isArchive
+          ? `<span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 font-medium">Archivado</span>`
+          : `
+              <button data-edit-exp="${log.id}" title="Editar gasto" class="p-1.5 rounded-lg text-gray-500 hover:text-amber-400 hover:bg-amber-500/10 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+              </button>
+              <button data-del-exp="${log.id}" title="Eliminar gasto" class="p-1.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            `;
+        return `
+          <div class="bg-[#1a1f26] border border-[#2a313c] rounded-2xl p-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl ${meta.bg} flex items-center justify-center text-base shrink-0">${meta.icon}</div>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-white truncate">${log.desc}</p>
+                <p class="text-[10px] text-gray-400 mt-0.5">${formatShortDate(log.date)} · ${meta.label}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-sm font-bold text-white mr-1">${fmtQ(log.amount)}</span>
+              ${actionsHtml}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderUberTab();
+      renderExpensesTab();
+      renderDebtsTab();
+      renderCategoriesTab();
+    }
+
+    function hydrateBudgetInputs() {
+      document.getElementById('input-base-income').value = state.baseIncome;
+      document.getElementById('input-uber-estimate').value = state.uberEstimate;
+      Object.entries(state.budget).forEach(([key, val]) => {
+        const numInput = document.querySelector(`[data-budget-key="${key}"]`);
+        const slider = document.querySelector(`[data-slider-key="${key}"]`);
+        if (numInput) numInput.value = val;
+        if (slider) slider.value = val;
+      });
+    }
+
+    function initEvents() {
+      const now = new Date();
+      const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+      const monthLabel = `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+      document.getElementById('header-month-label').textContent = monthLabel;
+
+      const today = getTodayISO();
+      ['uber-date', 'exp-date', 'payment-date'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = today;
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+          const activeSec = document.getElementById(`tab-${target}`);
+          if (activeSec) activeSec.classList.remove('hidden');
+
+          document.querySelectorAll('.nav-btn').forEach(b => {
+            b.classList.remove('text-emerald-400', 'bg-emerald-500/10');
+            b.classList.add('text-gray-400');
+          });
+          btn.classList.add('text-emerald-400', 'bg-emerald-500/10');
+          btn.classList.remove('text-gray-400');
+        });
+      });
+
+      document.querySelectorAll('[data-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.toggle);
+          const arrow = btn.querySelector('svg');
+          if (target) target.classList.toggle('hidden');
+          if (arrow) arrow.classList.toggle('rotate-180');
+        });
+      });
+
+      document.getElementById('input-base-income').addEventListener('input', (e) => {
+        state.baseIncome = Number(e.target.value) || 0;
+        saveState();
+        renderSummary();
+      });
+
+      document.querySelectorAll('[data-budget-key]').forEach(input => {
+        input.addEventListener('input', (e) => {
+          const key = e.target.dataset.budgetKey;
+          const val = Number(e.target.value) || 0;
+          state.budget[key] = val;
+          const slider = document.querySelector(`[data-slider-key="${key}"]`);
+          if (slider) slider.value = val;
+          saveState();
+          renderAll();
+        });
+      });
+      document.querySelectorAll('[data-slider-key]').forEach(slider => {
+        slider.addEventListener('input', (e) => {
+          const key = e.target.dataset.sliderKey;
+          const val = Number(e.target.value) || 0;
+          state.budget[key] = val;
+          const input = document.querySelector(`[data-budget-key="${key}"]`);
+          if (input) input.value = val;
+          saveState();
+          renderAll();
+        });
+      });
+
+      function calcHoursFromTimes(startTime, endTime) {
+        if (!startTime || !endTime) return 0;
+        const [sh, sm] = startTime.split(':').map(Number);
+        const [eh, em] = endTime.split(':').map(Number);
+        if ([sh, sm, eh, em].some(Number.isNaN)) return 0;
+        let startMin = sh * 60 + sm;
+        let endMin = eh * 60 + em;
+        if (endMin < startMin) endMin += 24 * 60;
+        return (endMin - startMin) / 60;
+      }
+
+      function updateUberPreview() {
+        const gross = Number(document.getElementById('uber-gross').value) || 0;
+        const gas = Number(document.getElementById('uber-gas').value) || 0;
+        const startTime = document.getElementById('uber-start-time').value;
+        const endTime = document.getElementById('uber-end-time').value;
+        const hours = calcHoursFromTimes(startTime, endTime);
+        const net = gross - gas;
+        document.getElementById('uber-preview-net').textContent = fmtQ(net);
+        document.getElementById('uber-preview-duration').textContent = hours > 0 ? formatDuration(hours) : '—';
+        document.getElementById('uber-preview-hourly').textContent = hours > 0 ? `${fmtQ(net / hours)}/h` : '—';
+      }
+      ['uber-gross', 'uber-gas', 'uber-start-time', 'uber-end-time'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', updateUberPreview);
+      });
+
+      document.getElementById('form-uber').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = document.getElementById('uber-date').value || getTodayISO();
+        const gross = Number(document.getElementById('uber-gross').value) || 0;
+        const gas = Number(document.getElementById('uber-gas').value) || 0;
+        const startTime = document.getElementById('uber-start-time').value;
+        const endTime = document.getElementById('uber-end-time').value;
+        const hours = calcHoursFromTimes(startTime, endTime);
+        if (hours <= 0) {
+          showToast('Ingresa una hora de inicio y fin válida', true);
+          return;
+        }
+        state.uberLogs.push({ id: 'uber-' + Date.now(), date, gross, gas, hours, startTime, endTime });
+        saveState();
+        e.target.reset();
+        document.getElementById('uber-date').value = getTodayISO();
+        updateUberPreview();
+        renderAll();
+        showToast('Turno de Uber guardado ✓');
+      });
+
+      document.getElementById('uber-history-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-uber]');
+        if (!btn) return;
+        const id = btn.dataset.delUber;
+        state.uberLogs = state.uberLogs.filter(x => x.id !== id);
+        saveState();
+        renderAll();
+        showToast('Turno eliminado');
+      });
+
+      document.getElementById('form-expense').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = document.getElementById('exp-date').value || getTodayISO();
+        const amount = Number(document.getElementById('exp-amount').value) || 0;
+        const category = document.getElementById('exp-category').value;
+        const desc = document.getElementById('exp-desc').value.trim();
+        if (amount <= 0 || !desc) {
+          showToast('Completa monto y descripción', true);
+          return;
+        }
+        state.expenseLogs.push({ id: 'exp-' + Date.now(), date, amount, category, desc });
+        saveState();
+        e.target.reset();
+        document.getElementById('exp-date').value = getTodayISO();
+        renderAll();
+        showToast('Gasto agregado ✓');
+      });
+
+      const editExpModal = document.getElementById('edit-expense-modal');
+      function handleExpenseAction(e) {
+        const delBtn = e.target.closest('[data-del-exp]');
+        if (delBtn) {
+          const id = delBtn.dataset.delExp;
+          state.expenseLogs = state.expenseLogs.filter(x => x.id !== id);
+          saveState();
+          renderAll();
+          showToast('Gasto eliminado');
+          return;
+        }
+        const editBtn = e.target.closest('[data-edit-exp]');
+        if (editBtn) {
+          const id = editBtn.dataset.editExp;
+          const item = state.expenseLogs.find(x => x.id === id);
+          if (!item) return;
+          document.getElementById('edit-exp-id').value = item.id;
+          document.getElementById('edit-exp-date').value = item.date;
+          document.getElementById('edit-exp-amount').value = item.amount;
+          document.getElementById('edit-exp-category').value = item.category;
+          document.getElementById('edit-exp-desc').value = item.desc;
+          editExpModal.classList.remove('hidden');
+          editExpModal.classList.add('flex');
+        }
+      }
+      document.getElementById('expenses-history-list').addEventListener('click', handleExpenseAction);
+      document.getElementById('analytics-history-list').addEventListener('click', handleExpenseAction);
+
+      ['btn-close-edit-exp', 'btn-cancel-edit-exp'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => {
+          editExpModal.classList.add('hidden');
+          editExpModal.classList.remove('flex');
+        });
+      });
+
+      document.getElementById('form-edit-expense').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('edit-exp-id').value;
+        const item = state.expenseLogs.find(x => x.id === id);
+        if (!item) return;
+        item.date = document.getElementById('edit-exp-date').value || item.date;
+        item.amount = Number(document.getElementById('edit-exp-amount').value) || item.amount;
+        item.category = document.getElementById('edit-exp-category').value;
+        item.desc = document.getElementById('edit-exp-desc').value.trim() || item.desc;
+        saveState();
+        editExpModal.classList.add('hidden');
+        editExpModal.classList.remove('flex');
+        renderAll();
+        showToast('Gasto actualizado ✓');
+      });
+
+      document.getElementById('btn-toggle-debt-form').addEventListener('click', () => {
+        document.getElementById('form-debt').classList.toggle('hidden');
+        document.getElementById('debt-form-arrow').classList.toggle('rotate-180');
+      });
+
+      function updateDebtMonthlyPreview() {
+        const initEl = document.getElementById('debt-initial');
+        const paidEl = document.getElementById('debt-already-paid');
+        const monthsEl = document.getElementById('debt-months');
+        const calcEl = document.getElementById('debt-monthly-calc');
+        if (!initEl || !paidEl || !monthsEl || !calcEl) return;
+        const initialAmount = Number(initEl.value) || 0;
+        const alreadyPaid = Number(paidEl.value) || 0;
+        const months = Number(monthsEl.value) || 0;
+        const remaining = Math.max(0, initialAmount - alreadyPaid);
+        calcEl.textContent = (remaining > 0 && months > 0) ? `${fmtQ(Math.ceil(remaining / months))} / mes` : '—';
+      }
+      ['debt-initial', 'debt-already-paid', 'debt-months'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', updateDebtMonthlyPreview);
+      });
+
+      document.getElementById('form-debt').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('debt-name').value.trim();
+        const type = document.getElementById('debt-type').value;
+        const initialAmount = Number(document.getElementById('debt-initial').value) || 0;
+        const alreadyPaid = Number(document.getElementById('debt-already-paid').value) || 0;
+        const months = Number(document.getElementById('debt-months').value) || 0;
+        const remaining = Math.max(0, initialAmount - alreadyPaid);
+        const monthlyTarget = months > 0 ? Math.ceil(remaining / months) : 0;
+        const note = document.getElementById('debt-note').value.trim();
+        if (!name || initialAmount <= 0 || months <= 0) {
+          showToast('Completa nombre, monto inicial y plazo en meses', true);
+          return;
+        }
+        const initialPayments = alreadyPaid > 0
+          ? [{ id: 'pay-init-' + Date.now(), date: getTodayISO(), amount: Math.min(alreadyPaid, initialAmount), note: 'Abono inicial registrado' }]
+          : [];
+        state.debts.push({
+          id: 'debt-' + Date.now().toString(),
+          name,
+          type,
+          initialAmount,
+          monthlyTarget,
+          note,
+          payments: initialPayments
+        });
+        saveState();
+        e.target.reset();
+        updateDebtMonthlyPreview();
+        document.getElementById('form-debt').classList.add('hidden');
+        document.getElementById('debt-form-arrow').classList.remove('rotate-180');
+        renderDebtsTab();
+        showToast('Deuda añadida ✓');
+      });
+
+      const paymentModal = document.getElementById('payment-modal');
+      document.getElementById('debts-list').addEventListener('click', (e) => {
+        const openBtn = e.target.closest('[data-open-payment]');
+        if (openBtn) {
+          const debtId = openBtn.dataset.openPayment;
+          const debt = state.debts.find(d => d.id === debtId);
+          if (!debt) return;
+          document.getElementById('payment-debt-id').value = debt.id;
+          document.getElementById('payment-debt-title').textContent = `${debt.name} (Meta mensual: ${fmtQ(debt.monthlyTarget)})`;
+          document.getElementById('payment-date').value = getTodayISO();
+          document.getElementById('payment-amount').value = debt.monthlyTarget || '';
+          document.getElementById('payment-note').value = '';
+          paymentModal.classList.remove('hidden');
+          paymentModal.classList.add('flex');
+          return;
+        }
+        const delDebtBtn = e.target.closest('[data-del-debt]');
+        if (delDebtBtn) {
+          const id = delDebtBtn.dataset.delDebt;
+          state.debts = state.debts.filter(d => d.id !== id);
+          saveState();
+          renderDebtsTab();
+          showToast('Deuda eliminada');
+          return;
+        }
+        const delPayBtn = e.target.closest('[data-del-payment]');
+        if (delPayBtn) {
+          const [debtId, payId] = delPayBtn.dataset.delPayment.split(':');
+          const debt = state.debts.find(d => d.id === debtId);
+          if (debt) {
+            debt.payments = (debt.payments || []).filter(p => p.id !== payId);
+            saveState();
+            renderDebtsTab();
+            showToast('Abono eliminado');
+          }
+        }
+      });
+
+      ['btn-close-payment', 'btn-cancel-payment'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => {
+          paymentModal.classList.add('hidden');
+          paymentModal.classList.remove('flex');
+        });
+      });
+
+      document.getElementById('form-debt-payment').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const debtId = document.getElementById('payment-debt-id').value;
+        const amount = Number(document.getElementById('payment-amount').value) || 0;
+        const date = document.getElementById('payment-date').value || getTodayISO();
+        const note = document.getElementById('payment-note').value.trim();
+        const debt = state.debts.find(d => d.id === debtId);
+        if (!debt || amount <= 0) {
+          showToast('Ingresa un monto de abono válido', true);
+          return;
+        }
+        if (!Array.isArray(debt.payments)) debt.payments = [];
+        debt.payments.push({ id: 'pay-' + Date.now().toString(), date, amount, note });
+        saveState();
+        paymentModal.classList.add('hidden');
+        paymentModal.classList.remove('flex');
+        renderDebtsTab();
+        showToast(`Abono de ${fmtQ(amount)} registrado ✓`);
+      });
+
+      document.getElementById('category-filter-chips').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-filter-cat]');
+        if (!btn) return;
+        activeCategoryFilter = btn.dataset.filterCat;
+        renderCategoriesTab();
+      });
+
+      document.getElementById('archive-month-select').addEventListener('change', (e) => {
+        selectedArchiveId = e.target.value;
+        renderCategoriesTab();
+      });
+
+      // Archivar y reiniciar mes
+      const modal = document.getElementById('reset-modal');
+      document.getElementById('btn-reset-modal').addEventListener('click', () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        const hasData = state.expenseLogs.length > 0 || state.uberLogs.length > 0;
+        if (hasData) {
+          const expTot = getExpenseTotals();
+          const uberTot = getUberTotals();
+          const archiveEntry = {
+            id: 'arch-' + Date.now(),
+            label: `${monthLabel} (${formatShortDate(getTodayISO())})`,
+            savedAt: new Date().toISOString(),
+            expenseLogs: structuredClone(state.expenseLogs),
+            uberLogs: structuredClone(state.uberLogs),
+            totalExpenses: expTot.total,
+            uberNet: uberTot.net
+          };
+          state.archives = [archiveEntry, ...(state.archives || [])].slice(0, 24);
+        }
+        state.uberLogs = [];
+        state.expenseLogs = [];
+        selectedArchiveId = 'current';
+        saveState();
+        renderAll();
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        showToast(hasData ? 'Mes archivado y reiniciado ✓' : 'Registros reiniciados');
+      });
+
+      // Respaldo JSON
+      const backupFileInput = document.getElementById('input-backup-file');
+      document.getElementById('btn-backup-export').addEventListener('click', () => {
+        try {
+          const payload = { version: 2, exportedAt: new Date().toISOString(), data: state };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `respaldo-finanzas-${getTodayISO()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Respaldo descargado ✓');
+        } catch (err) {
+          console.error(err);
+          showToast('No se pudo descargar el respaldo', true);
+        }
+      });
+
+      document.getElementById('btn-backup-import').addEventListener('click', () => {
+        backupFileInput.value = '';
+        backupFileInput.click();
+      });
+
+      backupFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          const incoming = parsed && parsed.data ? parsed.data : parsed;
+          if (!incoming || typeof incoming !== 'object') {
+            showToast('Archivo de respaldo inválido', true);
+            return;
+          }
+          state = {
+            ...structuredClone(DEFAULT_STATE),
+            ...incoming,
+            budget: { ...DEFAULT_STATE.budget, ...(incoming.budget || {}) },
+            uberLogs: Array.isArray(incoming.uberLogs) ? incoming.uberLogs : [],
+            expenseLogs: Array.isArray(incoming.expenseLogs) ? incoming.expenseLogs : [],
+            debts: Array.isArray(incoming.debts) && incoming.debts.length > 0 ? incoming.debts : structuredClone(DEFAULT_DEBTS),
+            archives: Array.isArray(incoming.archives) ? incoming.archives : [],
+          };
+          selectedArchiveId = 'current';
+          saveState();
+          hydrateBudgetInputs();
+          renderAll();
+          showToast('Respaldo restaurado ✓');
+        } catch (err) {
+          console.error(err);
+          showToast('Error al leer el respaldo JSON', true);
+        }
+      });
+
+      document.getElementById('btn-export').addEventListener('click', () => {
+        const b = state.budget;
+        const subViv = b.alquiler + b.servicios;
+        const subTra = b.carro + b.gasolina + b.universidad;
+        const subEst = b.comida + b.plataformas + (b.citas || 0);
+        const totalExp = subViv + subTra + subEst;
+        const uber = getUberTotals();
+        const totalInc = state.baseIncome + uber.net;
+        const surplus = totalInc - totalExp;
+        const exp = getExpenseTotals();
+
+        const text =
+`📊 RESUMEN FINANCIERO (${monthLabel.toUpperCase()})
+• Ingreso base: ${fmtQ(state.baseIncome)}
+• Uber neto (${state.uberLogs.length} turnos): ${fmtQ(uber.net)}
+• INGRESO TOTAL: ${fmtQ(totalInc)}
+• GASTOS PRESUPUESTADOS: ${fmtQ(totalExp)}
+  - Vivienda y Servicios: ${fmtQ(subViv)}
+  - Transporte y Educación: ${fmtQ(subTra)}
+  - Alimentación y Estilo: ${fmtQ(subEst)}
+• EXCEDENTE DISPONIBLE: ${fmtQ(surplus)}
+
+🍽️ Control Comida: ${fmtQ(exp.byCat.comida)} gastado de ${fmtQ(b.comida)}
+💡 Control Servicios: ${fmtQ(exp.byCat.servicios)} gastado de ${fmtQ(b.servicios)}
+⛽ Control Gasolina: ${fmtQ(exp.byCat.gasolina)} gastado de ${fmtQ(b.gasolina)}${exp.byCat.gasolina > b.gasolina ? ` (Exceso: ${fmtQ(exp.byCat.gasolina - b.gasolina)} a compensar con Uber)` : ''}
+📱 Control Plataformas: ${fmtQ(exp.byCat.plataformas)} gastado de ${fmtQ(b.plataformas)}
+❤️ Control Citas: ${fmtQ(exp.byCat.citas)} gastado de ${fmtQ(b.citas || 0)}
+🚗 Uber detalle: Bruto ${fmtQ(uber.gross)} | Gasolina ${fmtQ(uber.gas)} | Horas: ${uber.hours}`;
+
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Resumen copiado al portapapeles ✓');
+        } catch (err) {
+          showToast('No se pudo copiar el resumen', true);
+        }
+        document.body.removeChild(textarea);
+      });
+    }
+
+    hydrateBudgetInputs();
+    initEvents();
+    renderAll();
+  </script>
+</body>
+</html>
